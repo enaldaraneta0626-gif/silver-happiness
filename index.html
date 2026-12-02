@@ -732,6 +732,11 @@ footer{background:var(--dark2);padding:60px var(--pad-x) 28px;border-top:1px sol
       </div>
       <div class="proj-overlay"><div class="proj-info"><div class="proj-title">Nomonomo</div><div class="proj-tags"><span class="proj-tag">Restaurant</span><span class="proj-tag">Branding</span><span class="proj-tag">WordPress</span></div><div class="proj-actions"><button class="proj-preview-btn" onclick="openLB(this)">⤢ Preview</button><button class="proj-preview-btn" onclick="event.stopPropagation();toggleNomoFlip();">⟲ Loading Screen</button><a href="https://nomonomo.ca" target="_blank" class="proj-link">Visit →</a></div></div></div>
     </div>
+    <div class="proj-card" data-tags="WordPress,Engineering,Corporate" data-title="YSM Electric" data-url="https://ysmelectric.com/" data-img="screencapture-ysmelectric-2026-12-03-06_57_35.webp" data-desc="Corporate website for an electrical engineering services company, with a hero carousel, service highlights and trust-building sections, built on WordPress and Elementor.">
+      <div class="proj-browser-bar"><span class="proj-dot r"></span><span class="proj-dot y"></span><span class="proj-dot g"></span><span class="proj-url">ysmelectric.com</span></div>
+      <img class="proj-img" loading="lazy" src="screencapture-ysmelectric-2026-12-03-06_57_35.webp" alt="YSM Electric"/>
+      <div class="proj-overlay"><div class="proj-info"><div class="proj-title">YSM Electric</div><div class="proj-tags"><span class="proj-tag">WordPress</span><span class="proj-tag">Engineering</span><span class="proj-tag">Corporate</span></div><div class="proj-actions"><button class="proj-preview-btn" onclick="openLB(this)">⤢ Preview</button><a href="https://ysmelectric.com/" target="_blank" class="proj-link">Visit →</a></div></div></div>
+    </div>
     <div class="proj-card" data-tags="WordPress,Finance,Landing Page" data-title="Get Direct Loan Today" data-url="https://getdirectloantoday.com" data-img="proj_directloan.png" data-desc="Lead generation website for a business lending company offering fast capital up to $1M in 24–48 hours.">
       <div class="proj-browser-bar"><span class="proj-dot r"></span><span class="proj-dot y"></span><span class="proj-dot g"></span><span class="proj-url">getdirectloantoday.com</span></div>
       <img class="proj-img" loading="lazy" src="proj_directloan.png" alt="Get Direct Loan Today"/>
@@ -1135,9 +1140,6 @@ document.addEventListener("keydown",function(e){var lb=document.getElementById("
     {name:"Enald A.", role:"Founder & Lead Developer", initials:"EA", photo:"photo_enald.webp",
      bio:"Full-stack web developer & creative director with 11+ years building high-performance brands and digital experiences.",
      link:"https://devedge.digital/enaldportfolio", linkLabel:"View Portfolio"},
-    {name:"Jericho M.", role:"Full-Stack Developer", initials:"JM", photo:"Screenshot_17.png",
-     bio:"Building robust, scalable web applications from front to back — turning complex requirements into clean, high-performance code.",
-     link:"https://webvado.com", linkLabel:"View Portfolio"},
     {name:"Judy N.", role:"Operations Manager & EA", initials:"JN", photo:"judy2.webp",
      bio:"The backbone of DevEdge Digital — keeping projects on track, clients informed, and the studio running like clockwork.",
      link:"https://devedge.digital/judyportfolio", linkLabel:"View Portfolio"},
@@ -1220,16 +1222,20 @@ document.addEventListener("keydown",function(e){var lb=document.getElementById("
     colX = Math.max(colX, centerR + satR + 8); // always at least clear of the center card
     // vertical spacing between the 3 stacked satellites in each column
     var rowGap = satR * 2 + 44;
-    var rowOffsets = [-rowGap, 0, rowGap];
-    // pull the top/bottom rows in slightly and let the middle row sit furthest
-    // out — turns a stiff straight column into a gentle arc
-    var rowArcFactor = [0.86, 1, 0.86];
+    // split the satellites into a left and a right column (left gets the
+    // extra one when the count is odd), each column centred vertically.
+    // Rows further from the middle are pulled in slightly — a gentle arc.
+    var leftCount = Math.ceil(satEls.length / 2);
 
     satEls.forEach(function(el, k){
-      var side = k < 3 ? -1 : 1;          // first 3 = left column, last 3 = right column
-      var row  = k % 3;                    // 0 = top, 1 = middle, 2 = bottom
-      var x = side * colX * rowArcFactor[row];
-      var y = rowOffsets[row] + scrollDrift;
+      var onLeft = k < leftCount;
+      var side   = onLeft ? -1 : 1;
+      var count  = onLeft ? leftCount : satEls.length - leftCount;
+      var row    = onLeft ? k : k - leftCount;
+      var offset = row - (count - 1) / 2;          // e.g. -1,0,1 or -0.5,0.5
+      var arc    = 1 - 0.14 * Math.min(1, Math.abs(offset));
+      var x = side * colX * arc;
+      var y = offset * rowGap + scrollDrift;
       el.style.left = 'calc(50% + ' + x + 'px)';
       el.style.top  = 'calc(50% + ' + y + 'px)';
 
